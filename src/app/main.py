@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 
 from app import __version__
 from app.config import settings
-from app.models import Item, ItemCreate
+from app.models import Item, ItemCreate, ItemStatus
 from app.storage import storage
 
 DEFAULT_PAGE_LIMIT = 20
@@ -24,11 +24,14 @@ def health() -> dict[str, str]:
 @app.get("/items", response_model=list[Item])
 def list_items(
     response: Response,
+    status: ItemStatus | None = None,
     q: str | None = None,
     limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=0),
     offset: int = Query(default=0, ge=0),
 ) -> list[Item]:
     items = storage.list_all()
+    if status is not None:
+        items = [item for item in items if item.status == status]
     query = (q or "").strip().casefold()
     if query:
         items = [item for item in items if query in item.title.casefold()]

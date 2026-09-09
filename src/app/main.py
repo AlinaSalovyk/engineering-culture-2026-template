@@ -10,7 +10,7 @@ from app.storage import storage
 DEFAULT_PAGE_LIMIT = 20
 MAX_PAGE_LIMIT = 100
 
-app = FastAPI(title=settings.app_name, version=__version__)
+app = FastAPI(title=settings.app_name, version=__version__, lifespan=settings.lifespan)
 
 print(f"Стартує {settings.app_name}, оточення {settings.app_env}")
 

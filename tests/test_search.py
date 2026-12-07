@@ -60,3 +60,19 @@ def test_search_without_matches_returns_empty_list():
 
     assert response.status_code == 200
     assert response.json() == []
+
+
+def test_search_combines_with_status_filter_and_sort():
+    storage.clear()
+    client.post("/items", json={"title": "Джаз ранковий", "status": "new"})
+    client.post("/items", json={"title": "Джаз вечірній", "status": "done"})
+    client.post("/items", json={"title": "Джаз на даху", "status": "done"})
+
+    response = client.get(
+        "/items",
+        params={"status": "done", "q": "джаз", "sort": "-created_at"},
+    )
+
+    assert response.status_code == 200
+    titles = [item["title"] for item in response.json()]
+    assert titles == ["Джаз на даху", "Джаз вечірній"]

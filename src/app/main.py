@@ -1,11 +1,14 @@
 """HTTP-шар сервісу: чотири ендпойнти і нічого зайвого."""
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query, Response
 
 from app import __version__
 from app.config import settings
 from app.models import Item, ItemCreate
 from app.storage import storage
+
+DEFAULT_PAGE_LIMIT = 20
+MAX_PAGE_LIMIT = 100
 
 app = FastAPI(title=settings.app_name, version=__version__)
 
@@ -19,12 +22,19 @@ def health() -> dict[str, str]:
 
 
 @app.get("/items", response_model=list[Item])
-def list_items(q: str | None = None) -> list[Item]:
+def list_items(
+    response: Response,
+    q: str | None = None,
+    limit: int = Query(default=DEFAULT_PAGE_LIMIT, ge=0),
+    offset: int = Query(default=0, ge=0),
+) -> list[Item]:
     items = storage.list_all()
     query = (q or "").strip().casefold()
-    if not query:
-        return items
-    return [item for item in items if query in item.title.casefold()]
+    if query:
+        items = [item for item in items if query in item.title.casefold()]
+    response.headers["X-Total-Count"] = str(len(items))
+    effective_limit = min(limit, MAX_PAGE_LIMIT)
+    return items[offset : offset + effective_limit]
 
 
 @app.post("/items", response_model=Item, status_code=201)

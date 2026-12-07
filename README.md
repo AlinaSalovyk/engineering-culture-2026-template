@@ -45,13 +45,6 @@ curl http://127.0.0.1:8000/health
 - `POST /items` — додавання нової події (`title`, необов'язкові `description` та `status`: `new`, `in_progress`, `done`)
 - `GET /items/{item_id}` — отримання деталей події за її числовим ідентифікатором
 
-### Приклади запитів
-
-```bash
-curl "http://127.0.0.1:8000/items?status=new&sort=-created_at"
-curl "http://127.0.0.1:8000/items?q=фестиваль&limit=10&offset=0"
-```
-
 ## Тести та лінтер
 
 Перед відкриттям pull request запускайте автоматичні тести та перевірку стилю коду:

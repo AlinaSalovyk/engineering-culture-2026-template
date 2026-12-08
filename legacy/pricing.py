@@ -30,30 +30,45 @@ DELIVERY_RATES = {
 DEFAULT_DELIVERY_RATES = (100, 150)
 
 
-def calculate_order_total(items, customer_type, promo_code, region):
-    total = 0
-    for item in items:
-        if item["quantity"] > 0 and item["price"] > 0:
-            line = item["price"] * item["quantity"]
-            if item["quantity"] >= BULK_QUANTITY_THRESHOLD:
-                line = line - line * BULK_DISCOUNT_RATE
-            total = total + line
+def _calculate_line_total(item):
+    """Calculate the total for a single valid order line, applying bulk discount."""
+    if item["quantity"] <= 0 or item["price"] <= 0:
+        return 0
+    line = item["price"] * item["quantity"]
+    if item["quantity"] >= BULK_QUANTITY_THRESHOLD:
+        line -= line * BULK_DISCOUNT_RATE
+    return line
 
+
+def _apply_customer_discount(total, customer_type):
+    """Apply tier discount based on customer type and order subtotal."""
     high_rate, medium_rate = CUSTOMER_DISCOUNTS.get(customer_type, (0.0, 0.0))
     if total > HIGH_TOTAL_THRESHOLD:
-        total = total - total * high_rate
-    elif total > MEDIUM_TOTAL_THRESHOLD:
-        total = total - total * medium_rate
+        return total - total * high_rate
+    if total > MEDIUM_TOTAL_THRESHOLD:
+        return total - total * medium_rate
+    return total
 
+
+def _apply_promo_code(total, promo_code):
+    """Apply promotional discount if a supported promo code matches."""
     if promo_code == WELCOME_PROMO_CODE:
-        total = total - total * WELCOME_DISCOUNT_RATE
+        return total - total * WELCOME_DISCOUNT_RATE
     if promo_code == SPRING_PROMO_CODE and total > SPRING_MIN_TOTAL:
-        total = total - SPRING_DISCOUNT_AMOUNT
+        return total - SPRING_DISCOUNT_AMOUNT
+    return total
 
+
+def _calculate_delivery(total, region):
+    """Determine delivery fee from destination region and discounted subtotal."""
     high_delivery, standard_delivery = DELIVERY_RATES.get(region, DEFAULT_DELIVERY_RATES)
-    delivery = high_delivery if total > FREE_DELIVERY_THRESHOLD else standard_delivery
+    return high_delivery if total > FREE_DELIVERY_THRESHOLD else standard_delivery
 
-    total = total + delivery
-    if total < 0:
-        total = 0
-    return round(total, 2)
+
+def calculate_order_total(items, customer_type, promo_code, region):
+    """Calculate final order total after bulk, customer, promo discounts, and delivery."""
+    total = sum(_calculate_line_total(item) for item in items)
+    total = _apply_customer_discount(total, customer_type)
+    total = _apply_promo_code(total, promo_code)
+    total += _calculate_delivery(total, region)
+    return round(max(total, 0), 2)

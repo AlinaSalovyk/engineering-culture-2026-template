@@ -2,7 +2,7 @@
 
 ## Статус
 
-Запропоновано (посилання на відкритий PR з гілки `refactor/pricing` буде додано одразу після створення пул-реквесту, задача #17).
+Запропоновано (PR: https://github.com/AlinaSalovyk/engineering-culture-2026-template/pull/18, задача #17).
 
 ## Контекст
 

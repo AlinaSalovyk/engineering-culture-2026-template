@@ -32,17 +32,22 @@ DEFAULT_DELIVERY_RATES = (100, 150)
 
 def _calculate_line_total(item):
     """Calculate the total for a single valid order line, applying bulk discount."""
-    if item["quantity"] <= 0 or item["price"] <= 0:
+    quantity = item["quantity"]
+    price = item["price"]
+    if not (quantity > 0 and price > 0):
         return 0
-    line = item["price"] * item["quantity"]
-    if item["quantity"] >= BULK_QUANTITY_THRESHOLD:
+    line = price * quantity
+    if quantity >= BULK_QUANTITY_THRESHOLD:
         line -= line * BULK_DISCOUNT_RATE
     return line
 
 
 def _apply_customer_discount(total, customer_type):
     """Apply tier discount based on customer type and order subtotal."""
-    high_rate, medium_rate = CUSTOMER_DISCOUNTS.get(customer_type, (0.0, 0.0))
+    rates = CUSTOMER_DISCOUNTS.get(customer_type)
+    if rates is None:
+        return total
+    high_rate, medium_rate = rates
     if total > HIGH_TOTAL_THRESHOLD:
         return total - total * high_rate
     if total > MEDIUM_TOTAL_THRESHOLD:
@@ -67,7 +72,9 @@ def _calculate_delivery(total, region):
 
 def calculate_order_total(items, customer_type, promo_code, region):
     """Calculate final order total after bulk, customer, promo discounts, and delivery."""
-    total = sum(_calculate_line_total(item) for item in items)
+    total = 0
+    for item in items:
+        total += _calculate_line_total(item)
     total = _apply_customer_discount(total, customer_type)
     total = _apply_promo_code(total, promo_code)
     total += _calculate_delivery(total, region)

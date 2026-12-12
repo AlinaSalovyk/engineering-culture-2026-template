@@ -1,5 +1,7 @@
 # Афіша подій
 
+[![CI](https://github.com/AlinaSalovyk/engineering-culture-2026-template/actions/workflows/ci.yml/badge.svg)](https://github.com/AlinaSalovyk/engineering-culture-2026-template/actions/workflows/ci.yml)
+
 Вебсервіс «Афіша подій» на FastAPI для публікації анонсів заходів, перегляду списку подій, отримання деталей окремої події та перевірки працездатності сервісу. Проєкт орієнтований на організаторів локальних подій і відвідувачів, яким потрібен швидкий та зрозумілий HTTP API для роботи з афішею. Усі дані зберігаються в пам'яті процесу та доступні через REST-ендпойнти й інтерактивну документацію OpenAPI.
 
 ## Вимоги

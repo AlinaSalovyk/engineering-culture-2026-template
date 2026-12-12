@@ -5,15 +5,32 @@
 будете на ЛР3, і ті самі тести мають лишитись зеленими без жодної правки.
 """
 
+from typing import NamedTuple
+
+
+class DiscountTier(NamedTuple):
+    """Ставки знижки клієнта залежно від порогу суми замовлення."""
+
+    above_high: float
+    above_medium: float
+
+
+class DeliveryRate(NamedTuple):
+    """Тарифи доставки понад поріг і до порогу знижки."""
+
+    above_threshold: int
+    up_to_threshold: int
+
+
 BULK_QUANTITY_THRESHOLD = 10
 BULK_DISCOUNT_RATE = 0.05
 
 HIGH_TOTAL_THRESHOLD = 1000
 MEDIUM_TOTAL_THRESHOLD = 500
 CUSTOMER_DISCOUNTS = {
-    "regular": (0.10, 0.05),
-    "vip": (0.15, 0.10),
-    "staff": (0.20, 0.15),
+    "regular": DiscountTier(above_high=0.10, above_medium=0.05),
+    "vip": DiscountTier(above_high=0.15, above_medium=0.10),
+    "staff": DiscountTier(above_high=0.20, above_medium=0.15),
 }
 
 WELCOME_PROMO_CODE = "WELCOME"
@@ -22,16 +39,17 @@ SPRING_PROMO_CODE = "SPRING"
 SPRING_MIN_TOTAL = 300
 SPRING_DISCOUNT_AMOUNT = 50
 
-FREE_DELIVERY_THRESHOLD = 800
+DELIVERY_DISCOUNT_THRESHOLD = 800
 DELIVERY_RATES = {
-    "local": (0, 0),
-    "national": (0, 60),
+    "local": DeliveryRate(above_threshold=0, up_to_threshold=0),
+    "national": DeliveryRate(above_threshold=0, up_to_threshold=60),
+    "international": DeliveryRate(above_threshold=100, up_to_threshold=150),
 }
-DEFAULT_DELIVERY_RATES = (100, 150)
+DEFAULT_DELIVERY_RATE = DeliveryRate(above_threshold=100, up_to_threshold=150)
 
 
 def _calculate_line_total(item):
-    """Calculate the total for a single valid order line, applying bulk discount."""
+    """Обчислити вартість позиції з урахуванням оптової знижки."""
     quantity = item["quantity"]
     price = item["price"]
     if not (quantity > 0 and price > 0):
@@ -43,20 +61,19 @@ def _calculate_line_total(item):
 
 
 def _apply_customer_discount(total, customer_type):
-    """Apply tier discount based on customer type and order subtotal."""
-    rates = CUSTOMER_DISCOUNTS.get(customer_type)
-    if rates is None:
+    """Застосувати знижку клієнта відповідно до типу та суми замовлення."""
+    tier = CUSTOMER_DISCOUNTS.get(customer_type)
+    if tier is None:
         return total
-    high_rate, medium_rate = rates
     if total > HIGH_TOTAL_THRESHOLD:
-        return total - total * high_rate
+        return total - total * tier.above_high
     if total > MEDIUM_TOTAL_THRESHOLD:
-        return total - total * medium_rate
+        return total - total * tier.above_medium
     return total
 
 
 def _apply_promo_code(total, promo_code):
-    """Apply promotional discount if a supported promo code matches."""
+    """Застосувати промокод, якщо він підтримується та відповідає умовам."""
     if promo_code == WELCOME_PROMO_CODE:
         return total - total * WELCOME_DISCOUNT_RATE
     if promo_code == SPRING_PROMO_CODE and total > SPRING_MIN_TOTAL:
@@ -65,13 +82,13 @@ def _apply_promo_code(total, promo_code):
 
 
 def _calculate_delivery(total, region):
-    """Determine delivery fee from destination region and discounted subtotal."""
-    high_delivery, standard_delivery = DELIVERY_RATES.get(region, DEFAULT_DELIVERY_RATES)
-    return high_delivery if total > FREE_DELIVERY_THRESHOLD else standard_delivery
+    """Визначити вартість доставки за регіоном і сумою після знижок."""
+    rate = DELIVERY_RATES.get(region, DEFAULT_DELIVERY_RATE)
+    return rate.above_threshold if total > DELIVERY_DISCOUNT_THRESHOLD else rate.up_to_threshold
 
 
 def calculate_order_total(items, customer_type, promo_code, region):
-    """Calculate final order total after bulk, customer, promo discounts, and delivery."""
+    """Обчислити підсумкову вартість замовлення зі знижками, промокодом і доставкою."""
     total = 0
     for item in items:
         total += _calculate_line_total(item)

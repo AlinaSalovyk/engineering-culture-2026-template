@@ -47,6 +47,14 @@ curl http://127.0.0.1:8000/health
 - `POST /items` — додавання нової події (`title`, необов'язкові `description` та `status`: `new`, `in_progress`, `done`)
 - `GET /items/{item_id}` — отримання деталей події за її числовим ідентифікатором
 
+## Запуск з релізу
+
+Щоб запустити готову версію сервісу з реєстру GHCR без клонування репозиторію та налаштування Python:
+
+```bash
+docker run --rm -p 8000:8000 ghcr.io/alinasalovyk/engineering-culture-2026-template:v0.1.0
+```
+
 ## Тести та лінтер
 
 Перед відкриттям pull request запускайте автоматичні тести та перевірку стилю коду:

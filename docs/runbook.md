@@ -66,3 +66,27 @@ docker run -d --rm -p 8000:8000 ghcr.io/alinasalovyk/engineering-culture-2026-te
 ```
 
 Після запуску перевірити `/health` командою з розділу вище (`status: ok`, `version: 0.1.0`).
+
+## Аварія: сервіс віддає 500
+
+Якщо користувачі або моніторинг повідомляють про помилки `500` на частині запитів:
+
+1. Перевірити поточну кількість серверних помилок у `/metrics` та живість базового `/health`:
+
+```bash
+curl -s http://127.0.0.1:8000/metrics
+python3 tools/healthcheck.py http://127.0.0.1:8000
+```
+
+2. Знайти у файлі логів час першої помилки `500`, `request_id` і клас винятку:
+
+```bash
+grep '"status": 500' incident.log | head -1
+grep -c '"status": 500' incident.log
+```
+
+3. Якщо помилка з’явилась після останнього злиття (наприклад, `ZeroDivisionError` у допоміжному модулі статистики), негайно відкотити проблемний коміт окремою гілкою та перевірити відсутність `500` під навантаженням:
+
+```bash
+git checkout -b fix/revert-incident && git revert --no-edit <commit_sha>
+```

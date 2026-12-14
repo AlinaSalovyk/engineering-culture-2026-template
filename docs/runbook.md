@@ -18,11 +18,20 @@ docker run --rm -p 8000:8000 ghcr.io/alinasalovyk/engineering-culture-2026-templ
 
 ## Як перевірити, що сервіс живий
 
+Швидка перевірка через скрипт (повертає код `0`, якщо `/health` віддає `200`, і ненульовий код при помилці чи таймауті):
+
 ```bash
-curl -s http://127.0.0.1:8000/health
+python3 tools/healthcheck.py http://127.0.0.1:8000
 ```
 
-Очікувана відповідь для релізу `v0.1.0`:
+Перевірка стану та лічильників навантаження (`/metrics`):
+
+```bash
+curl -s http://127.0.0.1:8000/health
+curl -s http://127.0.0.1:8000/metrics
+```
+
+Очікувана відповідь `/health` для релізу `v0.1.0`:
 
 ```json
 {"status":"ok","version":"0.1.0"}
@@ -30,7 +39,14 @@ curl -s http://127.0.0.1:8000/health
 
 ## Де логи
 
-При локальному запуску `uvicorn` пише логи у стандартний вивід термінала (`stdout`/`stderr`).
+При локальному запуску сервіс пише структуровані JSON-логи по одному запису на рядок у `stdout` (`access_log=False` у uvicorn; приклад запису в файл: `make run > service.log 2>&1`).
+
+Фільтрація помилок та запитів за полями `level`, `status`, `request_id` і `ts`:
+
+```bash
+grep '"level": "error"' service.log
+grep '"status": 404' service.log | head -3
+```
 
 Для запущеного контейнера:
 

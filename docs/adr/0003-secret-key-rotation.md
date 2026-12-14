@@ -2,7 +2,7 @@
 
 ## Статус
 
-Прийнято, 14.12.2026 (посилання на PR буде додано після відкриття PR).
+Прийнято, 14.12.2026, https://github.com/AlinaSalovyk/engineering-culture-2026-template/pull/34
 
 ## Контекст
 

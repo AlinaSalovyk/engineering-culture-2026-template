@@ -28,3 +28,25 @@ def test_list_items_with_invalid_sort_returns_422():
     response = client.get("/items?sort=title")
 
     assert response.status_code == 422
+
+
+def test_create_item_accepts_max_description_length():
+    storage.clear()
+
+    response = client.post(
+        "/items",
+        json={"title": "Подія", "description": "a" * 2000},
+    )
+
+    assert response.status_code == 201
+
+
+def test_create_item_with_too_long_description_returns_422():
+    storage.clear()
+
+    response = client.post(
+        "/items",
+        json={"title": "Подія", "description": "a" * 2001},
+    )
+
+    assert response.status_code == 422

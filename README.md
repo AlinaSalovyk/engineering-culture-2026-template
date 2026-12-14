@@ -10,7 +10,7 @@
 
 Для локального запуску й перевірки потрібні:
 
-- Python 3.12 або новіший (`py -3.12` на Windows або `python3` на Linux / macOS / WSL)
+- Python 3.12 (`py -3.12` на Windows або `python3` на Linux / macOS / WSL; якщо встановлена інша версія 3.12+, попередньо створіть оточення вручну: `py -3 -m venv venv`)
 - GNU `make`
 - `git`
 - Docker (для запуску готового релізного образу та `make build`)
@@ -49,6 +49,8 @@ make run
 curl http://127.0.0.1:8000/health
 ```
 
+У Windows PowerShell використовуйте `curl.exe http://127.0.0.1:8000/health` або `Invoke-RestMethod http://127.0.0.1:8000/health` (бо `curl` без `.exe` там є аліасом `Invoke-WebRequest`).
+
 Очікувана відповідь:
 
 ```json
@@ -65,13 +67,13 @@ curl http://127.0.0.1:8000/health
 
 ### Запуск з релізу
 
-Щоб підняти готовий образ із реєстру GHCR без клонування репозиторію:
+Щоб підняти актуальний реліз із реєстру GHCR без клонування репозиторію (починаючи з `v0.1.1`, обов’язково потрібно передавати змінну `APP_ENV`):
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/alinasalovyk/engineering-culture-2026-template:v0.1.0
+docker run --rm -p 8000:8000 -e APP_ENV=local ghcr.io/alinasalovyk/engineering-culture-2026-template:v0.1.1
 ```
 
-Перевірка `http://127.0.0.1:8000/health` поверне `{"status":"ok","version":"0.1.0"}`.
+Перевірка `http://127.0.0.1:8000/health` поверне `{"status":"ok","version":"0.1.1"}` (для стабільного відкату на `v0.1.0` без `APP_ENV` дивіться [docs/rollback.md](docs/rollback.md)).
 
 ## Конфігурація
 
@@ -104,6 +106,6 @@ make lint
 ## Документація
 
 - Сайт документації (GitHub Pages): https://alinasalovyk.github.io/engineering-culture-2026-template/
-- Каталог документів проєкту: [docs/](docs/) ([головна сторінка](docs/index.md), [runbook](docs/runbook.md), [безпека сервісу](docs/security.md), [звіт про відкат](docs/rollback.md), [ADR-рішення](docs/adr/0003-secret-key-rotation.md))
+- Каталог документів проєкту: [docs/](docs/) ([головна сторінка](docs/index.md), [runbook](docs/runbook.md), [безпека сервісу](docs/security.md), [звіт про відкат](docs/rollback.md), [onboarding](docs/onboarding.md), рішення [ADR-0001](docs/adr/0001-code-style.md), [ADR-0002](docs/adr/0002-pricing-refactoring.md), [ADR-0003](docs/adr/0003-secret-key-rotation.md))
 - Правила внеску й угода про процес: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Політика безпеки: [SECURITY.md](SECURITY.md)

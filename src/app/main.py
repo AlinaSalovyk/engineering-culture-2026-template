@@ -9,6 +9,7 @@ from app import __version__
 from app.config import settings
 from app.models import Item, ItemCreate, ItemStatus
 from app.observability import REQUEST_ID_CTX, configure_logger, log_event, metrics
+from app.reports import router as reports_router
 from app.storage import storage
 from app.summary import router as summary_router
 
@@ -26,6 +27,7 @@ log_event(
     app_env=settings.app_env,
 )
 app.include_router(summary_router)
+app.include_router(reports_router)
 
 
 def _level_for_status(status: int) -> str:
